@@ -14,6 +14,7 @@ import sys
 import unittest
 
 # django
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.test import TestCase
 from django.test import override_settings
@@ -285,6 +286,19 @@ class AutoSlugFieldTestCase(TestCase):
         a.delete()
         b = NonDeletableModelWithUniqueSlug.objects.create(name='My name')
         self.assertEqual(b.slug, 'my-name-2')
+
+    def test_allow_unicode_validation(self):
+        field = AutoSlugField(allow_unicode=True)
+        self.assertEqual(field.clean('سلام', None), 'سلام')
+        with self.assertRaises(ValidationError):
+            field.clean('two words', None)
+
+        _, _, _, kwargs = field.deconstruct()
+        self.assertEqual(AutoSlugField(**kwargs).clean('سلام', None), 'سلام')
+
+    def test_ascii_validation_by_default(self):
+        with self.assertRaises(ValidationError):
+            AutoSlugField().clean('سلام', None)
 
     def test_deconstruct_with_manager(self):
         a = SharedSlugSpace(name='TestName')

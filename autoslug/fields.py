@@ -54,6 +54,9 @@ class AutoSlugField(SlugField):
     (`unique_with`) or globally (`unique`) and adding a number to the slug to make
     it unique.
 
+    :param allow_unicode: if True, accept Unicode letters and numbers when
+        validating slugs. The configured ``slugify`` function still determines
+        how slugs are generated.
     :param always_update: boolean: if True, the slug is updated each time the
         model instance is saved. Use with care because `cool URIs don't
         change`_ (and the slug is usually a part of object's URI). Note that
@@ -194,17 +197,13 @@ class AutoSlugField(SlugField):
         if 'db_index' not in kwargs:
             kwargs['db_index'] = True
 
-        # A boolean instructing the field to accept Unicode letters in
-        # addition to ASCII letters. Defaults to False.
-        self.allow_unicode = kwargs.pop('allow_unicode', False)
-
         # When using model inheritance, set manager to search for matching
         # slug values
         self.manager = kwargs.pop('manager', None)
         self.manager_name = kwargs.pop('manager_name', None)
 
         self.always_update = kwargs.pop('always_update', False)
-        super(SlugField, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     def deconstruct(self):
         name, path, args, kwargs = super().deconstruct()
